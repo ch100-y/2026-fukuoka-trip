@@ -102,7 +102,7 @@
         <button id="addPlaceHeaderBtn" onclick="openAddModal()" class="hidden bg-white/20 hover:bg-white/30 text-white text-xs font-semibold px-2.5 py-2 rounded-lg transition min-h-[36px]">
           + 추가
         </button>
-        <span id="appVersionBadge" class="text-[11px] font-mono font-bold text-sky-100 bg-white/15 border border-white/20 px-2 py-1 rounded-md leading-none">v1.1.0</span>
+        <span id="appVersionBadge" class="text-[11px] font-mono font-bold text-sky-100 bg-white/15 border border-white/20 px-2 py-1 rounded-md leading-none">v1.1.1</span>
       </div>
     </div>
 
@@ -138,7 +138,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h2 class="text-sm sm:text-base font-bold text-slate-800">일자별 주요 일정 요약 (12/26 ~ 12/29)</h2>
-            <span id="summaryVersionBadge" class="text-[11px] font-mono font-bold text-[#1d6586] bg-sky-100 border border-sky-200 px-1.5 py-0.5 rounded">v1.1.0</span>
+            <span id="summaryVersionBadge" class="text-[11px] font-mono font-bold text-[#1d6586] bg-sky-100 border border-sky-200 px-1.5 py-0.5 rounded">v1.1.1</span>
           </div>
           <p class="text-xs text-slate-500 mt-0.5">기준 시간에 해당하는 현재 일정은 주황색으로 강조됩니다. (두 손가락 핀치 확대 가능)</p>
         </div>
@@ -1690,6 +1690,57 @@
       };
     }
 
+    function insertItemAtChronologicalPosition(day, newItem) {
+      const dayItems = allSchedules
+        .filter(x => Number(x.day) === Number(day))
+        .sort((a, b) => Number(a.order) - Number(b.order));
+
+      const newMins = parseMinutesFromHHMM(formatTime(newItem.time));
+      let insertIdx = dayItems.length;
+
+      if (newMins !== null) {
+        // 시간(HH:MM)이 지정된 경우: 해당 시각보다 늦은 첫 번째 시간 지정 일정 앞(또는 그 직전 블록 위치)에 삽입
+        let foundIdx = -1;
+        for (let i = 0; i < dayItems.length; i++) {
+          const itemMins = parseMinutesFromHHMM(formatTime(dayItems[i].time));
+          if (itemMins !== null && itemMins > newMins) {
+            foundIdx = i;
+            break;
+          }
+        }
+        if (foundIdx !== -1) {
+          insertIdx = foundIdx;
+        } else {
+          // 입력 시각보다 늦은 시간 지정 일정이 없다면, 입력 시각 이하인 마지막 시간 지정 일정 뒤에 배치
+          let lastTimedIdx = -1;
+          for (let i = 0; i < dayItems.length; i++) {
+            const itemMins = parseMinutesFromHHMM(formatTime(dayItems[i].time));
+            if (itemMins !== null && itemMins <= newMins) {
+              lastTimedIdx = i;
+            }
+          }
+          if (lastTimedIdx !== -1) {
+            // 해당 시간 지정 일정에 딸린 시간 미정 하위 세부일정이 있다면 그 뒤로 배치
+            let pos = lastTimedIdx + 1;
+            while (pos < dayItems.length && formatTime(dayItems[pos].time) === '') {
+              pos++;
+            }
+            insertIdx = pos;
+          }
+        }
+      }
+
+      dayItems.splice(insertIdx, 0, newItem);
+      const reindexedPayload = dayItems.map((item, idx) => {
+        item.order = idx + 1;
+        return { id: item.id, order: item.order };
+      });
+
+      const otherDayItems = allSchedules.filter(x => Number(x.day) !== Number(day));
+      allSchedules = [...otherDayItems, ...dayItems];
+      return reindexedPayload;
+    }
+
     async function submitNewItem() {
       const place = document.getElementById('addPlace').value.trim();
       if (!place) {
@@ -1716,7 +1767,7 @@
         memo: document.getElementById('addMemo').value.trim()
       };
 
-      allSchedules.push(newItem);
+      const reindexedPayload = insertItemAtChronologicalPosition(currentTab, newItem);
       selectedMapIds.add(newId);
       saveMapSelections();
       localStorage.setItem(CACHE_KEY, JSON.stringify(allSchedules));
@@ -1728,13 +1779,17 @@
             method: 'POST',
             body: JSON.stringify({ action: 'addItem', ...newItem })
           });
-          setStatus('새 장소가 구글 시트에 실시간 반영되었습니다.');
+          await fetch(API_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'reorder', items: reindexedPayload })
+          });
+          setStatus('새 장소 및 시간순 위치가 구글 시트에 실시간 반영되었습니다.');
         } catch (e) {}
       }
 
       const statusMsg = geo.matched
-        ? `새 장소 '${place}' 추가 완료 (좌표 ${geo.lat}, ${geo.lng} 자동 반영)`
-        : `새 장소 '${place}' 추가 완료 (기본 좌표 적용 — 구글지도 확인으로 위치 검증 가능)`;
+        ? `새 장소 '${place}'(${newItem.time || '시간미정'}) 정확한 위치 반영 완료 (좌표 ${geo.lat}, ${geo.lng})`
+        : `새 장소 '${place}'(${newItem.time || '시간미정'}) 정확한 위치 반영 완료 (기본 좌표 적용)`;
       setStatus(statusMsg);
 
       btn.textContent = '위치 조회 및 추가';
