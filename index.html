@@ -9,7 +9,6 @@
   <meta name="theme-color" content="#1d6586" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="format-detection" content="telephone=no" />
-  <meta name="robots" content="noindex, nofollow" />
   <title>2026 후쿠오카 가족 여행</title>
 
   <!-- Tailwind CSS -->
@@ -92,9 +91,12 @@
         <button id="addPlaceHeaderBtn" onclick="openAddModal()" class="hidden bg-white/20 hover:bg-white/30 text-white text-xs font-semibold px-2.5 py-2 rounded-lg transition min-h-[36px]">
           + 추가
         </button>
-        <button onclick="fetchSchedule(true)" id="refreshBtn" class="bg-white text-[#1d6586] text-xs font-bold px-2.5 py-2 rounded-lg shadow-sm active:scale-95 transition min-h-[36px]">
-          새로고침
-        </button>
+        <div class="flex flex-col items-center">
+          <button onclick="fetchSchedule(true)" id="refreshBtn" class="bg-white text-[#1d6586] text-xs font-bold px-2.5 py-2 rounded-lg shadow-sm active:scale-95 transition min-h-[36px]">
+            새로고침
+          </button>
+          <span id="appVersionBadge" class="text-[10px] font-mono text-sky-100/90 mt-0.5 leading-none">v1.0.0</span>
+        </div>
       </div>
     </div>
 
