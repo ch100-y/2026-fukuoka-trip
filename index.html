@@ -9,7 +9,6 @@
   <meta name="theme-color" content="#1d6586" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="format-detection" content="telephone=no" />
-  <meta name="robots" content="noindex, nofollow" />
   <title>2026 후쿠오카 가족 여행</title>
 
   <!-- Tailwind CSS -->
@@ -74,6 +73,14 @@
     header {
       padding-top: env(safe-area-inset-top);
     }
+    .user-live-dot {
+      width: 18px;
+      height: 18px;
+      background-color: #2563eb;
+      border: 3px solid #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.32), 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
   </style>
 </head>
 <body class="flex flex-col min-h-screen">
@@ -89,15 +96,13 @@
         <button onclick="checkNearbyVisits(true)" id="gpsCheckBtn" class="bg-emerald-500/90 hover:bg-emerald-500 text-white text-xs font-bold px-2.5 py-2 rounded-lg shadow-sm active:scale-95 transition min-h-[36px]">
           위치체크
         </button>
+        <button onclick="showMyCurrentLocationOnMap()" id="myLocationBtn" class="bg-sky-500/90 hover:bg-sky-500 text-white text-xs font-bold px-2.5 py-2 rounded-lg shadow-sm active:scale-95 transition min-h-[36px]">
+          현재 위치
+        </button>
         <button id="addPlaceHeaderBtn" onclick="openAddModal()" class="hidden bg-white/20 hover:bg-white/30 text-white text-xs font-semibold px-2.5 py-2 rounded-lg transition min-h-[36px]">
           + 추가
         </button>
-        <div class="flex flex-col items-center">
-          <button onclick="fetchSchedule(true)" id="refreshBtn" class="bg-white text-[#1d6586] text-xs font-bold px-2.5 py-2 rounded-lg shadow-sm active:scale-95 transition min-h-[36px]">
-            새로고침
-          </button>
-          <span id="appVersionBadge" class="text-[10px] font-mono text-sky-100/90 mt-0.5 leading-none">v1.0.0</span>
-        </div>
+        <span id="appVersionBadge" class="text-[11px] font-mono font-bold text-sky-100 bg-white/15 border border-white/20 px-2 py-1 rounded-md leading-none">v1.1.0</span>
       </div>
     </div>
 
@@ -131,7 +136,10 @@
     <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200">
       <div class="flex items-center justify-between gap-2 mb-3">
         <div>
-          <h2 class="text-sm sm:text-base font-bold text-slate-800">일자별 주요 일정 요약 (12/26 ~ 12/29)</h2>
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm sm:text-base font-bold text-slate-800">일자별 주요 일정 요약 (12/26 ~ 12/29)</h2>
+            <span id="summaryVersionBadge" class="text-[11px] font-mono font-bold text-[#1d6586] bg-sky-100 border border-sky-200 px-1.5 py-0.5 rounded">v1.1.0</span>
+          </div>
           <p class="text-xs text-slate-500 mt-0.5">기준 시간에 해당하는 현재 일정은 주황색으로 강조됩니다. (두 손가락 핀치 확대 가능)</p>
         </div>
         <button onclick="toggleAllSummaryDetails()" id="toggleAllSummaryBtn" class="shrink-0 text-xs font-bold text-[#1d6586] bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2.5 py-2 rounded-lg transition min-h-[36px]">
@@ -349,27 +357,20 @@
         </div>
         <div class="col-span-2">
           <label class="block text-xs font-semibold text-slate-600 mb-1">장소 이름 *</label>
-          <input id="addPlace" type="text" placeholder="예: 오호리 공원" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" />
+          <input id="addPlace" type="text" placeholder="예: 오호리 공원, 하카타역" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" />
         </div>
       </div>
-      <div class="grid grid-cols-2 gap-2">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">위도 (lat)</label>
-          <input id="addLat" type="number" step="any" placeholder="33.5861" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">경도 (lng)</label>
-          <input id="addLng" type="number" step="any" placeholder="130.3764" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" />
-        </div>
+      <div class="bg-sky-50/80 border border-sky-200/80 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
+        <span id="addGeoHint" class="text-slate-600 leading-snug">장소 이름 입력 후 <strong>추가하기</strong>를 누르면 위치를 자동 조회합니다.</span>
+        <button type="button" onclick="openGoogleMapsSearchPreview()" class="shrink-0 text-[#1d6586] font-bold underline whitespace-nowrap">구글지도 확인</button>
       </div>
-      <p class="text-xs text-slate-400">* 좌표를 비워두면 후쿠오카 시내 기본 위치로 등록됩니다.</p>
       <div>
         <label class="block text-xs font-semibold text-slate-600 mb-1">메모</label>
         <textarea id="addMemo" rows="2" placeholder="운영시간, 이동수단, 비고 등" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm"></textarea>
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="closeAddModal()" class="px-4 py-2.5 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl">취소</button>
-        <button onclick="submitNewItem()" id="addSubmitBtn" class="px-4 py-2.5 text-xs font-bold text-white bg-[#1d6586] rounded-xl">추가하기</button>
+        <button onclick="submitNewItem()" id="addSubmitBtn" class="px-4 py-2.5 text-xs font-bold text-white bg-[#1d6586] rounded-xl">위치 조회 및 추가</button>
       </div>
     </div>
   </div>
@@ -602,7 +603,7 @@
       updateRefTimeDisplay();
       applyUpcomingFilter(false);
       selectTab(currentTab);
-      setStatus('로컬 미리보기 (방문 판정 반경: 30m 이내)');
+      setStatus(window.location.protocol === 'file:' ? '로컬 미리보기 (방문 판정 반경: 30m 이내)' : '실시간 기준 시간으로 복귀됨 (방문 판정 반경: 30m 이내)');
     }
 
     function loadSelectionsAndVisits() {
@@ -747,15 +748,7 @@
           }
 
           if (map) {
-            if (userMarker) map.removeLayer(userMarker);
-            userMarker = L.circleMarker([userLat, userLng], {
-              radius: 7,
-              fillColor: '#2563eb',
-              color: '#ffffff',
-              weight: 2,
-              opacity: 1,
-              fillOpacity: 0.9
-            }).addTo(map).bindPopup('현재 내 위치');
+            renderUserMarkerOnMap(userLat, userLng, pos.coords.accuracy, false);
           }
 
           const banner = document.getElementById('gpsBanner');
@@ -797,6 +790,87 @@
       );
     }
 
+    function renderUserMarkerOnMap(userLat, userLng, accuracyMeters, shouldCenterAndOpenPopup) {
+      if (!map) return;
+      if (userMarker) {
+        map.removeLayer(userMarker);
+      }
+      const userIcon = L.divIcon({
+        className: '',
+        html: '<div class="user-live-dot"></div>',
+        iconSize: [18, 18],
+        iconAnchor: [9, 9]
+      });
+      const accText = accuracyMeters ? ` (오차 약 ${Math.round(accuracyMeters)}m)` : '';
+      userMarker = L.marker([userLat, userLng], { icon: userIcon, zIndexOffset: 1000 })
+        .addTo(map)
+        .bindPopup(`<b>📍 현재 내 위치</b><br><span style="font-size:11px;color:#475569;">${userLat.toFixed(5)}, ${userLng.toFixed(5)}${accText}</span>`);
+
+      if (shouldCenterAndOpenPopup) {
+        map.setView([userLat, userLng], 16, { animate: true });
+        userMarker.openPopup();
+      }
+    }
+
+    function showMyCurrentLocationOnMap() {
+      if (!navigator.geolocation) {
+        alert('이 기기에서는 GPS 위치 확인을 지원하지 않습니다.');
+        return;
+      }
+
+      const btn = document.getElementById('myLocationBtn');
+      if (btn) {
+        btn.textContent = '탐색중...';
+        btn.disabled = true;
+      }
+
+      // 요약(0) 또는 RAW(5) 탭에 있다면 지도가 보이는 일차 탭으로 자동 전환
+      if (currentTab === 0 || currentTab === 5) {
+        const now = getReferenceNow();
+        const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        const matchedDay = Object.keys(DAY_META).find(k => DAY_META[k].fullDate === todayStr);
+        selectTab(matchedDay ? Number(matchedDay) : 1);
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const userLat = pos.coords.latitude;
+          const userLng = pos.coords.longitude;
+          const accuracy = pos.coords.accuracy;
+
+          requestAnimationFrame(() => {
+            ensureMapInitialized();
+            map.invalidateSize(true);
+            renderUserMarkerOnMap(userLat, userLng, accuracy, true);
+            setTimeout(() => {
+              map.invalidateSize(true);
+              renderUserMarkerOnMap(userLat, userLng, accuracy, true);
+            }, 150);
+          });
+
+          const banner = document.getElementById('gpsBanner');
+          if (banner) {
+            banner.textContent = `내 위치 표시됨 (${userLat.toFixed(4)}, ${userLng.toFixed(4)})`;
+            banner.classList.remove('hidden');
+          }
+          setStatus(`지도에 현재 내 위치를 표시했습니다.`);
+
+          if (btn) {
+            btn.textContent = '현재 위치';
+            btn.disabled = false;
+          }
+        },
+        () => {
+          alert('현재 위치를 가져올 수 없습니다. 스마트폰의 위치(GPS) 권한을 허용해 주세요.');
+          if (btn) {
+            btn.textContent = '현재 위치';
+            btn.disabled = false;
+          }
+        },
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 5000 }
+      );
+    }
+
     function toggleVisitedManual(id, event) {
       if (event) event.stopPropagation();
       const numId = Number(id);
@@ -830,7 +904,7 @@
       const manifest = {
         name: "2026 후쿠오카 가족 여행",
         short_name: "후쿠오카여행",
-        start_url: ".",
+        start_url: window.location.href.split("#")[0],
         display: "standalone",
         background_color: "#ffffff",
         theme_color: "#1d6586",
@@ -890,8 +964,10 @@
       }
 
       const btn = document.getElementById('refreshBtn');
-      btn.textContent = '동기화중...';
-      btn.disabled = true;
+      if (btn) {
+        btn.textContent = '동기화중...';
+        btn.disabled = true;
+      }
 
       try {
         const res = await fetch(API_URL, { redirect: 'follow' });
@@ -909,8 +985,10 @@
         setStatus('로컬 저장 데이터 표시 중 (시트 연결 대기)');
         if (isManual) alert('네트워크 연결 또는 시트 공유 권한을 확인해 주세요.');
       } finally {
-        btn.textContent = '새로고침';
-        btn.disabled = false;
+        if (btn) {
+          btn.textContent = '새로고침';
+          btn.disabled = false;
+        }
       }
     }
 
@@ -984,8 +1062,11 @@
 
       sortableInstance = new Sortable(listEl, {
         animation: 180,
-        delay: 220,
-        delayOnTouchOnly: false,
+        delay: 240,
+        delayOnTouchOnly: true,
+        touchStartThreshold: 6,
+        filter: 'a, button, input, label, .no-drag',
+        preventOnFilter: false,
         ghostClass: 'sortable-ghost',
         chosenClass: 'sortable-chosen',
         onEnd: async function (evt) {
@@ -1380,8 +1461,10 @@
 
         const formattedTime = formatTime(item.time);
         const statusTag = isVisited ? '(방문완료)' : (isCurrentActive ? '(현재 일정)' : '');
+        const popupDest = (!isNaN(lat) && !isNaN(lng)) ? `${lat},${lng}` : encodeURIComponent(item.place);
+        const popupDirUrl = `https://www.google.com/maps/dir/?api=1&destination=${popupDest}`;
         const marker = L.marker([displayLat, displayLng], { icon })
-          .bindPopup(`<b>${dayOrderNum}. ${escapeHtml(item.place)}</b> ${statusTag}<br><span style="font-size:12px;color:#555;">${formattedTime || '시간 미정'} · 반경 30m</span>`);
+          .bindPopup(`<b>${dayOrderNum}. ${escapeHtml(item.place)}</b> ${statusTag}<br><span style="font-size:12px;color:#555;">${formattedTime || '시간 미정'} · 반경 30m</span><br><a href="${popupDirUrl}" target="_blank" rel="noopener noreferrer" onclick="openExternalDirections('${popupDirUrl}', event)" style="display:inline-block;margin-top:6px;padding:4px 8px;background:#059669;color:#fff;border-radius:6px;font-size:11px;font-weight:700;text-decoration:none;">구글 지도 길찾기</a>`);
         markersLayer.addLayer(marker);
       });
 
@@ -1419,7 +1502,8 @@
         const isVisited = visitedIds.has(Number(item.id));
         const isCurrentActive = activeIds.has(Number(item.id));
 
-        const destinationParam = (!isNaN(parseFloat(item.lat)) && !isNaN(parseFloat(item.lng)))
+        const hasCoords = (!isNaN(parseFloat(item.lat)) && !isNaN(parseFloat(item.lng)));
+        const destinationParam = hasCoords
           ? `${item.lat},${item.lng}`
           : encodeURIComponent(item.place);
         const googleDirectionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${destinationParam}`;
@@ -1472,8 +1556,9 @@
             </div>
 
             <div class="flex flex-col items-end gap-1.5 shrink-0">
-              <a href="${googleDirectionsUrl}" target="_blank" rel="noopener"
-                 class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-2 rounded-lg text-center leading-tight min-h-[34px] flex items-center">
+              <a href="${googleDirectionsUrl}" target="_blank" rel="noopener noreferrer"
+                 onclick="openExternalDirections('${googleDirectionsUrl}', event)"
+                 class="no-drag bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-2 rounded-lg text-center leading-tight min-h-[34px] flex items-center cursor-pointer">
                 길찾기
               </a>
               <button onclick="toggleVisitedManual(${item.id}, event)"
@@ -1542,9 +1627,8 @@
       document.getElementById('addModalDayLabel').textContent = currentTab;
       document.getElementById('addTime').value = '';
       document.getElementById('addPlace').value = '';
-      document.getElementById('addLat').value = '';
-      document.getElementById('addLng').value = '';
       document.getElementById('addMemo').value = '';
+      document.getElementById('addGeoHint').innerHTML = '장소 이름 입력 후 <strong>위치 조회 및 추가</strong>를 누르면 좌표를 자동으로 가져옵니다.';
       const modal = document.getElementById('addModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -1556,6 +1640,56 @@
       modal.classList.remove('flex');
     }
 
+    function openGoogleMapsSearchPreview() {
+      const place = document.getElementById('addPlace').value.trim();
+      if (!place) {
+        alert('먼저 장소 이름을 입력해 주세요.');
+        return;
+      }
+      const query = encodeURIComponent(place.includes('후쿠오카') || place.includes('인천') ? place : `${place} 후쿠오카`);
+      const url = `https://www.google.com/maps/search/?api=1&query=${query}`;
+      openExternalDirections(url);
+    }
+
+    async function fetchCoordinatesByPlaceName(placeName) {
+      const candidates = [
+        `${placeName} 후쿠오카`,
+        `${placeName} Fukuoka`,
+        placeName
+      ];
+      for (const q of candidates) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 5000);
+          const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=ko,ja,en&q=${encodeURIComponent(q)}`;
+          const res = await fetch(url, { signal: controller.signal });
+          clearTimeout(timer);
+          if (!res.ok) continue;
+          const results = await res.json();
+          if (Array.isArray(results) && results.length > 0) {
+            const lat = parseFloat(results[0].lat);
+            const lng = parseFloat(results[0].lon);
+            if (!isNaN(lat) && !isNaN(lng)) {
+              return {
+                lat: Number(lat.toFixed(6)),
+                lng: Number(lng.toFixed(6)),
+                displayName: results[0].display_name || q,
+                matched: true
+              };
+            }
+          }
+        } catch (err) {
+          // 다음 검색 후보로 폴백
+        }
+      }
+      return {
+        lat: 33.5902,
+        lng: 130.4112,
+        displayName: '후쿠오카 시내 기본 좌표',
+        matched: false
+      };
+    }
+
     async function submitNewItem() {
       const place = document.getElementById('addPlace').value.trim();
       if (!place) {
@@ -1563,8 +1697,12 @@
         return;
       }
       const btn = document.getElementById('addSubmitBtn');
-      btn.textContent = '추가 중...';
+      const hintEl = document.getElementById('addGeoHint');
+      btn.textContent = '좌표 조회중...';
       btn.disabled = true;
+      if (hintEl) hintEl.textContent = `'${place}' 위치 좌표를 조회하는 중입니다...`;
+
+      const geo = await fetchCoordinatesByPlaceName(place);
 
       const newId = allSchedules.reduce((max, x) => Math.max(max, Number(x.id) || 0), 0) + 1;
       const newItem = {
@@ -1573,8 +1711,8 @@
         order: allSchedules.filter(x => Number(x.day) === currentTab).length + 1,
         time: document.getElementById('addTime').value.trim(),
         place: place,
-        lat: parseFloat(document.getElementById('addLat').value.trim()) || 33.5902,
-        lng: parseFloat(document.getElementById('addLng').value.trim()) || 130.4112,
+        lat: geo.lat,
+        lng: geo.lng,
         memo: document.getElementById('addMemo').value.trim()
       };
 
@@ -1594,7 +1732,12 @@
         } catch (e) {}
       }
 
-      btn.textContent = '추가하기';
+      const statusMsg = geo.matched
+        ? `새 장소 '${place}' 추가 완료 (좌표 ${geo.lat}, ${geo.lng} 자동 반영)`
+        : `새 장소 '${place}' 추가 완료 (기본 좌표 적용 — 구글지도 확인으로 위치 검증 가능)`;
+      setStatus(statusMsg);
+
+      btn.textContent = '위치 조회 및 추가';
       btn.disabled = false;
       closeAddModal();
     }
@@ -1921,6 +2064,22 @@
 
       btn.textContent = '시트 일괄 반영';
       btn.disabled = false;
+    }
+
+    function openExternalDirections(url, event) {
+      if (event) {
+        event.stopPropagation();
+      }
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isStandalone) {
+        if (event) event.preventDefault();
+        window.location.href = url;
+        return;
+      }
+      const win = window.open(url, '_blank', 'noopener,noreferrer');
+      if (win) {
+        if (event) event.preventDefault();
+      }
     }
 
     function escapeHtml(str) {
