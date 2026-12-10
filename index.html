@@ -102,7 +102,7 @@
         <button id="addPlaceHeaderBtn" onclick="openAddModal()" class="hidden bg-white/20 hover:bg-white/30 text-white text-xs font-semibold px-2.5 py-2 rounded-lg transition min-h-[36px]">
           + 추가
         </button>
-        <span id="appVersionBadge" class="text-[11px] font-mono font-bold text-sky-100 bg-white/15 border border-white/20 px-2 py-1 rounded-md leading-none">v1.1.1</span>
+        <span id="appVersionBadge" class="text-[11px] font-mono font-bold text-sky-100 bg-white/15 border border-white/20 px-2 py-1 rounded-md leading-none">v1.1.12</span>
       </div>
     </div>
 
@@ -138,7 +138,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h2 class="text-sm sm:text-base font-bold text-slate-800">일자별 주요 일정 요약 (12/26 ~ 12/29)</h2>
-            <span id="summaryVersionBadge" class="text-[11px] font-mono font-bold text-[#1d6586] bg-sky-100 border border-sky-200 px-1.5 py-0.5 rounded">v1.1.1</span>
+            <span id="summaryVersionBadge" class="text-[11px] font-mono font-bold text-[#1d6586] bg-sky-100 border border-sky-200 px-1.5 py-0.5 rounded">v1.1.12</span>
           </div>
           <p class="text-xs text-slate-500 mt-0.5">기준 시간에 해당하는 현재 일정은 주황색으로 강조됩니다. (두 손가락 핀치 확대 가능)</p>
         </div>
@@ -395,19 +395,20 @@
 
     const DEFAULT_SCHEDULES = [
       { id: 1, day: 1, order: 1, time: "07:00", place: "집", lat: 37.3023, lng: 126.9734, memo: "[자차] 출발 (수원시 장안구 하률로 71)" },
-      { id: 2, day: 1, order: 2, time: "08:30", place: "인천공항 2터미널 (탑승수속)", lat: 37.4682, lng: 126.4342, memo: "탑승수속 (대한항공, 에어부산)" },
-      { id: 3, day: 1, order: 3, time: "10:50", place: "인천공항 2터미널 (출발)", lat: 37.4682, lng: 126.4342, memo: "출발 (대한항공 10:50~12:30 / 에어부산 11:10~12:50)" },
-      { id: 4, day: 1, order: 4, time: "12:30", place: "후쿠오카 공항", lat: 33.5859, lng: 130.4507, memo: "도착" },
-      { id: 5, day: 1, order: 5, time: "14:00", place: "호텔 (체크인)", lat: 33.5902, lng: 130.4112, memo: "[택시] 체크인 (숙소 확정 후 좌표 업데이트 필요)" },
-      { id: 6, day: 1, order: 6, time: "14:30", place: "라라포트 (아카짱혼포)", lat: 33.5653, lng: 130.4408, memo: "운영: 10:00~21:00 / 라라포트 3층" },
-      { id: 7, day: 1, order: 7, time: "", place: "라라포트 (후쿠오카 장난감 미술관)", lat: 33.5653, lng: 130.4408, memo: "운영: 10:00~17:00 / 입장료(1시간): 1인 1100엔" },
-      { id: 8, day: 1, order: 8, time: "", place: "라라포트 (Markey's / Petit Main)", lat: 33.5653, lng: 130.4408, memo: "유아동복 3층" },
-      { id: 9, day: 1, order: 9, time: "", place: "라라포트 (뉴발란스)", lat: 33.5653, lng: 130.4408, memo: "2층" },
-      { id: 10, day: 1, order: 10, time: "17:00", place: "효탄스시", lat: 33.5902, lng: 130.3992, memo: "저녁식사 / 운영: 11:30~15:00, 17:00~21:00(일,월~금 20:30) / 오픈런" },
-      { id: 11, day: 1, order: 11, time: "", place: "이모야 킨지로 (텐진점)", lat: 33.5892, lng: 130.3998, memo: "고구마튀김 / 운영: 10:00~20:00" },
-      { id: 12, day: 1, order: 12, time: "", place: "칼디 (텐진 지하상가)", lat: 33.5906, lng: 130.3995, memo: "조미료 쇼핑 / 운영: 10:00~21:00" },
-      { id: 13, day: 1, order: 13, time: "", place: "몽벨 (후쿠오카 텐진점)", lat: 33.5880, lng: 130.3985, memo: "운영: 10:30~21:00 / 일요일 중식 후 갔다가 재하 잠깐 호텔에서 재워도 됨" },
-      { id: 14, day: 1, order: 14, time: "", place: "이온쇼퍼즈 후쿠오카", lat: 33.5925, lng: 130.3982, memo: "운영: 9:00~22:00 / 일요일 중식 후 갔다가 재하 잠깐 호텔에서 재워도 됨" },
+      { id: 34, day: 1, order: 2, time: "07:30", place: "시흥 휴게소", lat: 37.3838, lng: 126.8554, memo: "휴게소 경유 (시흥하늘휴게소)" },
+      { id: 2, day: 1, order: 3, time: "08:30", place: "인천공항 2터미널 (탑승수속)", lat: 37.4682, lng: 126.4342, memo: "탑승수속 (대한항공, 에어부산)" },
+      { id: 3, day: 1, order: 4, time: "10:50", place: "인천공항 2터미널 (출발)", lat: 37.4682, lng: 126.4342, memo: "출발 (대한항공 10:50~12:30 / 에어부산 11:10~12:50)" },
+      { id: 4, day: 1, order: 5, time: "12:30", place: "후쿠오카 공항", lat: 33.5859, lng: 130.4507, memo: "도착" },
+      { id: 5, day: 1, order: 6, time: "14:00", place: "호텔 (체크인)", lat: 33.5902, lng: 130.4112, memo: "[택시] 체크인 (숙소 확정 후 좌표 업데이트 필요)" },
+      { id: 6, day: 1, order: 7, time: "14:30", place: "라라포트 (아카짱혼포)", lat: 33.5653, lng: 130.4408, memo: "운영: 10:00~21:00 / 라라포트 3층" },
+      { id: 7, day: 1, order: 8, time: "", place: "라라포트 (후쿠오카 장난감 미술관)", lat: 33.5653, lng: 130.4408, memo: "운영: 10:00~17:00 / 입장료(1시간): 1인 1100엔" },
+      { id: 8, day: 1, order: 9, time: "", place: "라라포트 (Markey's / Petit Main)", lat: 33.5653, lng: 130.4408, memo: "유아동복 3층" },
+      { id: 9, day: 1, order: 10, time: "", place: "라라포트 (뉴발란스)", lat: 33.5653, lng: 130.4408, memo: "2층" },
+      { id: 10, day: 1, order: 11, time: "17:00", place: "효탄스시", lat: 33.5902, lng: 130.3992, memo: "저녁식사 / 운영: 11:30~15:00, 17:00~21:00(일,월~금 20:30) / 오픈런" },
+      { id: 11, day: 1, order: 12, time: "", place: "이모야 킨지로 (텐진점)", lat: 33.5892, lng: 130.3998, memo: "고구마튀김 / 운영: 10:00~20:00" },
+      { id: 12, day: 1, order: 13, time: "", place: "칼디 (텐진 지하상가)", lat: 33.5906, lng: 130.3995, memo: "조미료 쇼핑 / 운영: 10:00~21:00" },
+      { id: 13, day: 1, order: 14, time: "", place: "몽벨 (후쿠오카 텐진점)", lat: 33.5880, lng: 130.3985, memo: "운영: 10:30~21:00 / 일요일 중식 후 갔다가 재하 잠깐 호텔에서 재워도 됨" },
+      { id: 14, day: 1, order: 15, time: "", place: "이온쇼퍼즈 후쿠오카", lat: 33.5925, lng: 130.3982, memo: "운영: 9:00~22:00 / 일요일 중식 후 갔다가 재하 잠깐 호텔에서 재워도 됨" },
       { id: 15, day: 2, order: 1, time: "07:00", place: "호텔 (조식)", lat: 33.5902, lng: 130.4112, memo: "조식" },
       { id: 16, day: 2, order: 2, time: "10:00", place: "호빵맨 박물관", lat: 33.5947, lng: 130.4063, memo: "관광 / 운영: 10:00~17:00(입장마감 16:00)" },
       { id: 17, day: 2, order: 3, time: "12:30", place: "이나바쵸 잇케이", lat: 33.5916, lng: 130.4018, memo: "중식 / 운영: 11:00~15:00, 17:00~23:00" },
@@ -1815,16 +1816,12 @@
 
       if (window.location.protocol !== 'file:') {
         try {
-          await fetch(API_URL, {
-            method: 'POST',
-            body: JSON.stringify({ action: 'addItem', ...newItem })
-          });
-          await fetch(API_URL, {
-            method: 'POST',
-            body: JSON.stringify({ action: 'reorder', items: reindexedPayload })
-          });
+          await postToSheet({ action: 'addItem', ...newItem });
+          await postToSheet({ action: 'reorder', items: reindexedPayload });
           setStatus('새 장소 및 시간순 위치가 구글 시트에 실시간 반영되었습니다.');
-        } catch (e) {}
+        } catch (e) {
+          setStatus('로컬 반영 완료 — 시트 권한(Anyone) 또는 스크립트 배포를 확인해 주세요.');
+        }
       }
 
       const statusMsg = geo.matched
